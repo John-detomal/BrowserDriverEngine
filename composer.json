@@ -1,0 +1,38 @@
+{
+    "name": "johndetomal/browser-channel",
+    "description": "PHP library for Browser-based scraping",
+    "type": "library",
+    "license": "MIT",
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "require": {
+        "php": "^8.4",
+        "amphp/amp": "^3.1",
+        "amphp/byte-stream": "^2.1",
+        "amphp/http-client": "^5.3",
+        "amphp/http-client-cookies": "^2.0",
+        "amphp/socket": "^2.3",
+        "guzzlehttp/guzzle": "^7.10",
+        "illuminate/support": "^13.4"
+    },
+    "require-dev": {
+        "fakerphp/faker": "^1.24",
+        "mockery/mockery": "^1.6",
+        "phpunit/phpunit": "^12.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Browser\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true
+    }
+}
