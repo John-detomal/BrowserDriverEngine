@@ -75,8 +75,7 @@ This improves reliability across different website types and protection levels.
 ### 1. Install PHP dependencies
 
 ```bash
-composer install
-composer dump-autoload
+composer require johndetomal/browser-channel
 ```
 
 ### 2. Install Node.js dependencies (for browser driver)
