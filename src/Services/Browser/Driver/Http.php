@@ -15,23 +15,26 @@ use Amp\Http\Client\HttpClient;
 use Throwable;
 use Amp\TimeoutCancellation;
 use Browser\Services\Browser\Driver\Abstract\Driver;
+use Browser\Services\Browser\Driver\Dto\DriverResponse;
+use Browser\Services\Browser\Driver\Dto\DriverConfig;
+use Browser\Services\Browser\Utils\StatusCodeResponse;
 
-class Http extends Driver
+class Http implements Driver
 {
     private HttpClient $client;
+    private const DRIVERTYPE = 'http';
     private const  TIMEOUT = 30000;
 
     public function __construct(
-        private readonly ?string $proxy,
-        private readonly string $userAgent,
+        private readonly DriverConfig $config,
     ) {
         $this->client = $this->createClient();
     }
 
     private function createClient(): HttpClient
     {
-        $socketConnector = $this->proxy
-            ? new Socks5SocketConnector($this->proxy)
+        $socketConnector = $this->config->proxy
+            ? new Socks5SocketConnector($this->config->proxy)
             : null;
 
         $cookieJar = new LocalCookieJar();
@@ -42,16 +45,14 @@ class Http extends Driver
 
         return (new HttpClientBuilder())
             ->usingPool(new UnlimitedConnectionPool($connectionFactory))
-            ->intercept(new SetRequestHeader('user-agent', $this->userAgent))
+            ->intercept(new SetRequestHeader('user-agent', $this->config->userAgent))
             ->interceptNetwork(new CookieInterceptor($cookieJar))
             ->build();
     }
 
-    public function fetchPage(string $url, int $retry = 0)
+    public function fetch(string $url): DriverResponse
     {
         try {
-            $startTime = microtime(true);
-
             $timeout = new TimeoutCancellation(self::TIMEOUT);
 
             $request = new Request($url);
@@ -65,22 +66,23 @@ class Http extends Driver
             $reader = new BufferedReader($response->getBody());
             $body = $reader->buffer();
 
-            return $this->formatResult(
-                $body,
-                $startTime,
-                $statusCode,
-                '',
-                $retry,
-                'http'
+            return new DriverResponse(
+                url: $url,
+                html: $body,
+                driverType: self::DRIVERTYPE,
+                statusCode: $statusCode,
+                responseMessage: StatusCodeResponse::isValidResponse($body, $statusCode)->value,
+                config: $this->config,
             );
         } catch (Throwable $e) {
-            return $this->formatResult(
-                '',
-                $startTime,
-                $statusCode,
-                $e->getMessage(),
-                $retry,
-                'http'
+            return new DriverResponse(
+                url: $url,
+                html: '',
+                driverType: self::DRIVERTYPE,
+                statusCode: 500,
+                errorMessage: $e->getMessage(),
+                responseMessage: StatusCodeResponse::isValidResponse('', 500)->value,
+                config: $this->config,
             );
         }
     }

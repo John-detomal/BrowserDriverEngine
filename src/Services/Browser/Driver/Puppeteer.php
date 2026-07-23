@@ -3,18 +3,21 @@
 namespace Browser\Services\Browser\Driver;
 
 use Browser\Services\Browser\Driver\Abstract\Driver;
+use Browser\Services\Browser\Driver\Dto\DriverConfig;
+use Browser\Services\Browser\Driver\Dto\DriverResponse;
 use Exception;
 use GuzzleHttp\Client;
+use Browser\Services\Browser\Utils\StatusCodeResponse;
 
-class Puppeteer extends Driver
+class Puppeteer implements Driver
 {
+    private const DRIVERTYPE = 'puppeteer';
 
     public function __construct(
-        private readonly string $proxy,
-        private readonly string $userAgent,
+        private readonly DriverConfig $config,
     ) {}
 
-    public function fetchPage(string $url, int $retry = 0)
+    public function fetch(string $url): DriverResponse
     {
         $statusCode = 200;
 
@@ -24,24 +27,32 @@ class Puppeteer extends Driver
                 'timeout' => 120,
                 'json' => [
                     'url' => $url,
-                    'userAgent' => $this->userAgent,
-                    'proxy' => $this->proxy,
+                    'userAgent' => $this->config->userAgent,
+                    'proxy' => $this->config->proxy,
                 ]
             ]);
 
             $data = json_decode($response->getBody(), true);
             $data['status'];
 
-            return $this->formatResult(
-                $data['content'],
-                microtime(true),
-                $statusCode,
-                '',
-                $retry,
-                'puppeteer'
+            return new DriverResponse(
+                url: $url,
+                html: $data['content'],
+                driverType: self::DRIVERTYPE,
+                statusCode: $statusCode,
+                responseMessage: StatusCodeResponse::isValidResponse($data['content'], $statusCode)->value,
+                config: $this->config,
             );
         } catch (Exception $e) {
-            return $this->formatResult($e->getMessage(), microtime(true), $statusCode, '', $retry, 'puppeteer');
+            return new DriverResponse(
+                url: $url,
+                html: '',
+                driverType: self::DRIVERTYPE,
+                statusCode: 500,
+                errorMessage: $e->getMessage(),
+                responseMessage: StatusCodeResponse::isValidResponse('', 500)->value,
+                config: $this->config,
+            );
         }
     }
 }

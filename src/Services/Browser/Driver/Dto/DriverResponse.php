@@ -9,7 +9,6 @@ final class DriverResponse
     public function __construct(
         public readonly string $url,
         public readonly string $driverType,
-        public readonly int $retries,
         public readonly int $statusCode,
         public readonly string $responseMessage,
         public readonly DriverConfig $config,

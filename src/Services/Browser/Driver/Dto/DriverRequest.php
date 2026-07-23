@@ -13,6 +13,7 @@ final class DriverRequest
         public ?string $userAgent = null,
 
         public int $retry = 3,
+        public int $attempt = 1,
         public int $timeout = 30,
 
         public bool $useCache  = false,

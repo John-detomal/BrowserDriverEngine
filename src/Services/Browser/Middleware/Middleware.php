@@ -4,7 +4,7 @@ namespace Browser\Services\Browser\Middleware;
 
 use Browser\Services\Browser\Driver\Dto\DriverRequest;
 use Browser\Services\Browser\Driver\Dto\DriverResponse;
-use Browser\Services\Browser\PipeLine\PipelineHandler;
+use Browser\Services\Browser\Pipeline\PipelineHandler;
 
 interface Middleware
 {

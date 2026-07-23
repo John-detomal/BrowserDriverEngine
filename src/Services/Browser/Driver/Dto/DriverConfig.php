@@ -8,5 +8,6 @@ final class DriverConfig
         public readonly string $proxy,
         public readonly string $userAgent,
         public readonly int $timeout,
+        public readonly int $retries,
     ) {}
 }

@@ -22,7 +22,7 @@ final class RetryMiddleware implements Middleware
         $response = null;
 
         for ($attempt = 1; $attempt <= $request->retry; $attempt++) {
-
+            $request->attempt = $attempt;
             $response = $next->handle($request);
 
             if ($request->debug) {

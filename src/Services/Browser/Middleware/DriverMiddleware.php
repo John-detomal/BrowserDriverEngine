@@ -29,6 +29,7 @@ final class DriverMiddleware implements Middleware
             proxy: $request->proxy,
             userAgent: $request->userAgent ?? $this->randomUserAgent(),
             timeout: $request->timeout,
+            retries: $request->attempt,
         );
 
         $driver = $this->driverManager->get(
@@ -81,7 +82,7 @@ final class DriverMiddleware implements Middleware
         print_r([
             'driver' => $response->driverType,
             'status' => $response->statusCode,
-            $response->config,
+            'config' => $response->config,
             'message' => $response->responseMessage,
             'error' => $response->errorMessage,
         ]);

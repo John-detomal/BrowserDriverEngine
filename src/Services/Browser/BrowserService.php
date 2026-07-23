@@ -3,7 +3,7 @@
 namespace Browser\Services\Browser;
 
 use Browser\Services\Browser\Driver\Dto\DriverResponse;
-use Browser\Services\Browser\PipeLine\BrowserPipeLine;
+use Browser\Services\Browser\Pipeline\BrowserPipeLine;
 use Browser\Services\Browser\Driver\Dto\DriverRequest;
 
 final class BrowserService
@@ -16,7 +16,6 @@ final class BrowserService
     ) {
         $this->request = new DriverRequest();
     }
-
 
     public function openPage(
         string $url
@@ -48,7 +47,7 @@ final class BrowserService
         return $this->response;
     }
 
-    public function timeOut(int $timeout)
+    public function timeout(int $timeout)
     {
         $this->request->timeout = $timeout;
         return $this;

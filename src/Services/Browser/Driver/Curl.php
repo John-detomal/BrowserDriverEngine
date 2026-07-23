@@ -22,7 +22,6 @@ class Curl implements Driver
 
     public function __construct(
         private readonly DriverConfig $config,
-
     ) {
         $this->cookiesDir = ScraperConfig::config()['cookies'];
 
@@ -63,7 +62,6 @@ class Curl implements Driver
                 url: $url,
                 html: $content,
                 driverType: self::DRIVERTYPE,
-                retries: 0,
                 statusCode: $status,
                 responseMessage: StatusCodeResponse::isValidResponse($content, $status)->value,
                 config: $this->config,
@@ -73,7 +71,6 @@ class Curl implements Driver
                 url: $url,
                 html: '',
                 driverType: self::DRIVERTYPE,
-                retries: 0,
                 statusCode: 500,
                 errorMessage: $e->getMessage(),
                 responseMessage: StatusCodeResponse::isValidResponse('', 500)->value,
