@@ -2,6 +2,7 @@
 
 namespace Browser\Services\Browser\Middleware\Factory;
 
+use Browser\Config\ScraperConfig;
 use Browser\Services\Browser\Driver\Classifier\ResponseClassifier;
 use Browser\Services\Browser\Manager\DriverManager;
 use Browser\Services\Browser\Manager\ProxyManager;
@@ -23,6 +24,8 @@ final class PipelineFactory
 
     private ResponseClassifier $classifier;
 
+    private string $cacheDir;
+
     public function __construct()
     {
         $this->proxyManager = new ProxyManager();
@@ -36,9 +39,18 @@ final class PipelineFactory
 
     public function cache(): CacheMiddleware
     {
+
         return new CacheMiddleware(
-            new CacheService('./cache')
+            new CacheService($this->cacheDir)
         );
+    }
+
+    public function cachePath(string $path = 'cache')
+    {
+        $basePath = ScraperConfig::config()['file_cache'];
+
+        $this->cacheDir = $basePath . $path;
+        return $this;
     }
 
     public function retry(): RetryMiddleware
